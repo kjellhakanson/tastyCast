@@ -82,6 +82,7 @@ in Raycast settings → Extensions.
 
 | Preference | Default | Notes |
 | --- | --- | --- |
+| Typing Method | Native | *Native* sends every character as finished text: no Shift presses and no dead keys. *AppleScript* presses the real keys. See below. |
 | Typing Speed | Fast (100 WPM) | Average speed, from 60 up to 300 WPM. Pauses and corrections are included. |
 | Typos | Sometimes (2%) | Chance per letter. Only letters are mistyped. |
 | Skip leading whitespace | off | Turn this on for editors that auto-indent (VS Code, JetBrains, Xcode). Otherwise indentation gets doubled. |
@@ -99,6 +100,28 @@ IDEs "help" while you type, and that can garble typed code. For a clean result:
 - **Autocomplete on Enter**: enable *Press Escape before each newline*,
   or set `"editor.acceptSuggestionOnEnter": "off"` in VS Code.
 - A plain text editor, a terminal heredoc or a browser textarea will type the text verbatim.
+
+## Typing methods
+
+**Native (default).** A small Swift helper posts one key event per character, carrying the finished character
+as text, with no modifier keys. This avoids two problems that real key presses cause:
+
+- Windows **Sticky Keys** popping up over remote desktop. Windows turns it on when it sees Shift pressed five times,
+  and `_`, capitals and other symbols each need Shift.
+- **Dead keys** combining characters. On a Danish layout, `~ ^ ` ´ ¨` are dead keys, so pressing `~` and then `a`
+  produces `ã`.
+
+The helper is compiled on your Mac the first time you use it, which takes a few seconds, and then cached.
+It needs the Xcode Command Line Tools:
+
+```bash
+xcode-select --install
+```
+
+Without them, the extension falls back to AppleScript and says so.
+
+**AppleScript.** System Events `keystroke` presses the real keys for each character through your keyboard layout.
+Apps that read physical key codes instead of text (games, remote desktop in *scancode* mode) need this method.
 
 ## Typing into a remote desktop
 
@@ -129,15 +152,15 @@ stop early.
 ## How it works
 
 `src/lib/humanize.ts` turns the text into a list of keystrokes, backspaces and pauses. It's pure TypeScript and
-covered by tests. `src/lib/applescript.ts` renders that list into one AppleScript, and `osascript` runs it through
-System Events:
+covered by tests. Nothing is pasted, and the clipboard is only read, never changed. The list is played back in one
+of two ways:
 
-- Every character is a simulated key press. Nothing is pasted, and the clipboard is only read, never changed.
-- Characters are sent with `keystroke`, which maps them through your current keyboard layout,
-  so `{ } [ ] \ |` work on non-US layouts, and `æ ø å` work on a Danish layout.
-- Return, Tab, Backspace and Escape are sent as key codes.
-- Limitation: a character that your keyboard layout has no key for (for example emoji or `→`) can't be typed
-  as a key press, so it may come out wrong or be skipped.
+- **Native:** `src/lib/native-plan.ts` writes the list as a JSON plan for the Swift helper (`src/lib/native-source.ts`).
+  The helper posts each character as a key event carrying that character as text (`CGEventKeyboardSetUnicodeString`),
+  so any character works, emoji and `→` included. Return, Tab, Backspace and Escape are sent as key codes.
+- **AppleScript:** `src/lib/applescript.ts` renders the list as one AppleScript that `osascript` runs through
+  System Events. `keystroke` maps each character through your keyboard layout, so a character with no key on the
+  layout (emoji, `→`) may come out wrong or be skipped.
 
 ```bash
 npm test

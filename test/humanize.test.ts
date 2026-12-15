@@ -86,3 +86,19 @@ test("keepFocus captures the target after the start delay and refocuses before e
   assert.ok(script.indexOf("delay 1.000") < script.indexOf("set targetProc"));
   assert.doesNotMatch(toAppleScript(actions), /ensureFocus/);
 });
+
+test("native plan carries characters, key codes and pauses", async () => {
+  const { toNativePlan } = await import("../src/lib/native-plan.ts");
+  const actions = humanize("_~a\n", { ...base, escapeBeforeNewline: true, random: seeded(10) });
+  const plan = JSON.parse(toNativePlan(actions, { startDelayMs: 500, keepFocus: true }));
+  assert.equal(plan.startDelayMs, 500);
+  assert.equal(plan.keepFocus, true);
+  const keys = plan.actions.filter((a: { t: string }) => a.t !== "p");
+  assert.deepEqual(keys, [
+    { t: "c", c: "_" },
+    { t: "c", c: "~" },
+    { t: "c", c: "a" },
+    { t: "k", k: 53 },
+    { t: "k", k: 36 },
+  ]);
+});

@@ -34,6 +34,18 @@
           ]
         },
         {
+          "name": "typingMethod",
+          "title": "Typing Method",
+          "description": "Native sends each character as finished text with no Shift or dead keys (needs Xcode Command Line Tools; built once on first use). AppleScript presses the real keys for each character.",
+          "type": "dropdown",
+          "required": false,
+          "default": "native",
+          "data": [
+            { "title": "Native (recommended, best for remote desktop)", "value": "native" },
+            { "title": "AppleScript keystrokes", "value": "applescript" }
+          ]
+        },
+        {
           "name": "typoRate",
           "title": "Typos",
           "description": "How often a letter is mistyped (and then corrected).",
