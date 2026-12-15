@@ -55,6 +55,12 @@ export async function ensureNativeHelper(onCompile?: () => Promise<void> | void)
   return binary;
 }
 
-export function runNative(binary: string, plan: string): Promise<RunResult> {
-  return runWithInputFile(binary, plan, "json");
+export async function runNative(binary: string, plan: string): Promise<RunResult> {
+  try {
+    return await runWithInputFile(binary, plan, "json");
+  } catch (error) {
+    // Name the helper build, so a report shows whether an old helper ran.
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`${message} [${path.basename(binary)}]`);
+  }
 }

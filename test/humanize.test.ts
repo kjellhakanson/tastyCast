@@ -94,6 +94,7 @@ test("native plan carries characters, key codes and pauses", async () => {
   assert.equal(plan.startDelayMs, 500);
   assert.equal(plan.keepFocus, true);
   assert.equal(plan.background, false);
+  assert.equal(plan.targetBundleId, "");
   assert.equal(
     JSON.parse(toNativePlan(actions, { startDelayMs: 0, keepFocus: false, background: true })).background,
     true,

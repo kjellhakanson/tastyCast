@@ -9,6 +9,8 @@ export interface NativePlanOptions {
   keepFocus: boolean;
   /** Post events straight to the starting app, so the user can work elsewhere meanwhile. */
   background?: boolean;
+  /** Bundle id of the app the launcher reports as frontmost; the helper's last-resort target. */
+  targetBundleId?: string;
 }
 
 /** Converts actions into the JSON plan the native helper reads. */
@@ -27,6 +29,7 @@ export function toNativePlan(actions: Action[], options: NativePlanOptions): str
     startDelayMs: options.startDelayMs,
     keepFocus: options.keepFocus,
     background: options.background ?? false,
+    targetBundleId: options.targetBundleId ?? "",
     actions: planActions,
   });
 }
