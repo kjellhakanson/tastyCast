@@ -9,7 +9,7 @@ Everything is sent as simulated key presses; nothing is pasted.
   short pauses between words, longer ones at the start of a new line, and the odd hesitation.
 - **Typos that get corrected**: neighbouring-key slips, swapped letters and doubled keys. Some are caught at once,
   others a few characters later. Each is backspaced and retyped. The final text always matches the clipboard exactly.
-- **Decent speed**: 60–180 WPM, 100 WPM by default.
+- **Decent speed**: 60–300 WPM, 100 WPM by default.
 
 ## Commands
 
@@ -82,10 +82,11 @@ in Raycast settings → Extensions.
 
 | Preference | Default | Notes |
 | --- | --- | --- |
-| Typing Speed | Fast (100 WPM) | Average speed. Pauses and corrections are included. |
+| Typing Speed | Fast (100 WPM) | Average speed, from 60 up to 300 WPM. Pauses and corrections are included. |
 | Typos | Sometimes (2%) | Chance per letter. Only letters are mistyped. |
 | Skip leading whitespace | off | Turn this on for editors that auto-indent (VS Code, JetBrains, Xcode). Otherwise indentation gets doubled. |
 | Press Escape before each newline | off | Closes autocomplete popups so Return doesn't accept a suggestion. Don't use it in Vim. |
+| Keep typing into the starting window | on | If you switch to another app while it types, the starting window is brought back before the next key press. |
 | Start Delay | 1 s | Time to release the hotkey and focus the right window. |
 
 ## Tips for typing code into an IDE
@@ -98,6 +99,27 @@ IDEs "help" while you type, and that can garble typed code. For a clean result:
 - **Autocomplete on Enter**: enable *Press Escape before each newline*,
   or set `"editor.acceptSuggestionOnEnter": "off"` in VS Code.
 - A plain text editor, a terminal heredoc or a browser textarea will type the text verbatim.
+
+## Typing into a remote desktop
+
+**Missing `{ } [ ] @ $ | \` characters.** In its default *scancode* mode, Windows App (Microsoft Remote Desktop)
+sends physical keys, and the remote Windows applies its own layout to them. On a Danish Mac, `{` is
+Option+Shift+8, which Windows reads as Alt+Shift+8, so nothing appears. Characters typed without Option work,
+which is why `( )` come through. To fix it, switch the client to *Unicode* keyboard mode.
+In Windows App, use the menu bar's **Connections → Keyboard Mode → Unicode**, or press **Control+Command+U**.
+Unicode mode sends characters instead of keys.
+
+**RStudio** both indents and closes brackets by itself:
+
+- Turn on *Skip leading whitespace* in this extension's preferences.
+- In RStudio, open **Tools → Global Options → Code → Editing** and untick *Insert matching parens/quotes*.
+  Otherwise each auto-inserted `)` or `}` shows up as an extra character.
+
+**Switching windows while it types.** macOS only delivers key presses to the frontmost window, and a remote desktop
+client only forwards keys while it has focus, so nothing can type into a background window. With
+*Keep typing into the starting window* on, the extension does the next best thing: if another app has focus when
+the next key is due, it brings the starting app and window back first, then carries on. Run **Stop Typing** to
+stop early.
 
 ## How it works
 

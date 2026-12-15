@@ -9,6 +9,7 @@ interface Preferences {
   stripIndentation: boolean;
   escapeBeforeNewline: boolean;
   startDelay: string;
+  keepFocus: boolean;
 }
 
 function formatDuration(ms: number): string {
@@ -32,15 +33,16 @@ export default async function Command() {
     stripIndentation: prefs.stripIndentation,
     escapeBeforeNewline: prefs.escapeBeforeNewline,
   });
-  if (startDelayMs > 0) actions.unshift({ type: "pause", ms: startDelayMs });
 
   // Only one typing session at a time.
   await stopRunningScripts();
   await closeMainWindow({ clearRootSearch: true });
-  await showHUD(`⌨️ Typing ${Array.from(text).length} characters (~${formatDuration(estimateDurationMs(actions))})`);
+  await showHUD(
+    `⌨️ Typing ${Array.from(text).length} characters (~${formatDuration(startDelayMs + estimateDurationMs(actions))})`,
+  );
 
   try {
-    const { stopped } = await runAppleScript(toAppleScript(actions));
+    const { stopped } = await runAppleScript(toAppleScript(actions, { startDelayMs, keepFocus: prefs.keepFocus }));
     await showHUD(stopped ? "⏹ Typing stopped" : "✅ Done typing");
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
