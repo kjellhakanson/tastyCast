@@ -28,7 +28,9 @@
             { "title": "Normal (80 WPM)", "value": "80" },
             { "title": "Fast (100 WPM)", "value": "100" },
             { "title": "Very fast (130 WPM)", "value": "130" },
-            { "title": "Blazing (180 WPM)", "value": "180" }
+            { "title": "Blazing (180 WPM)", "value": "180" },
+            { "title": "Ludicrous (240 WPM)", "value": "240" },
+            { "title": "Maximum (300 WPM)", "value": "300" }
           ]
         },
         {
