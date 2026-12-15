@@ -14,6 +14,7 @@ interface Preferences {
   startDelay: string;
   keepFocus: boolean;
   typingMethod: string;
+  backgroundTyping: boolean;
 }
 
 function formatDuration(ms: number): string {
@@ -53,10 +54,12 @@ export default async function Command() {
     if (prefs.typingMethod !== "applescript") {
       try {
         const helper = await ensureNativeHelper(() => showHUD("🛠 Building the native typing helper (first run only)…"));
-        run = () => runNative(helper, toNativePlan(actions, { startDelayMs, keepFocus }));
+        const background = prefs.backgroundTyping;
+        run = () => runNative(helper, toNativePlan(actions, { startDelayMs, keepFocus, background }));
       } catch (error) {
         if (!(error instanceof HelperUnavailableError)) throw error;
-        await showHUD(`⚠️ ${error.message}. Using AppleScript instead.`);
+        const note = prefs.backgroundTyping ? " (background typing needs the native helper)" : "";
+        await showHUD(`⚠️ ${error.message}. Using AppleScript instead${note}.`);
       }
     }
     const { stopped } = await run();

@@ -8,8 +8,11 @@
  * that carries the finished character as its Unicode string, with no modifier flags.
  *
  * Usage: helper <plan.json>
- *   plan = { startDelayMs, keepFocus, actions: [{ t: "c", c } | { t: "k", k } | { t: "p", ms }] }
+ *   plan = { startDelayMs, keepFocus, background?, actions: [{ t: "c", c } | { t: "k", k } | { t: "p", ms }] }
  *   "c" types a character, "k" presses a virtual key code, "p" pauses.
+ *   background: post every event straight to the app that was frontmost at the start
+ *   (CGEventPostToPid), so the user can keep working elsewhere. Whether an app accepts
+ *   key events while in the background is up to the app.
  */
 export const NATIVE_HELPER_SOURCE = String.raw`
 import Cocoa
@@ -25,6 +28,7 @@ struct Action: Decodable {
 struct Plan: Decodable {
     let startDelayMs: Double
     let keepFocus: Bool
+    let background: Bool?
     let actions: [Action]
 }
 
@@ -45,6 +49,10 @@ func sleepMs(_ ms: Double) {
     if ms > 0 { usleep(useconds_t(ms * 1000)) }
 }
 
+var targetPid: pid_t = 0
+var targetWindow: AXUIElement?
+let background = plan.background ?? false
+
 func post(keyCode: CGKeyCode, text: String?) {
     for down in [true, false] {
         guard let event = CGEvent(keyboardEventSource: nil, virtualKey: keyCode, keyDown: down) else { continue }
@@ -53,7 +61,11 @@ func post(keyCode: CGKeyCode, text: String?) {
             var units = Array(text.utf16)
             event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: &units)
         }
-        event.post(tap: .cghidEventTap)
+        if background && targetPid != 0 {
+            event.postToPid(targetPid)
+        } else {
+            event.post(tap: .cghidEventTap)
+        }
         if down { usleep(3000) }
     }
 }
@@ -68,9 +80,6 @@ func focusedPid() -> pid_t? {
     guard AXUIElementGetPid(element as! AXUIElement, &pid) == .success else { return nil }
     return pid
 }
-
-var targetPid: pid_t = 0
-var targetWindow: AXUIElement?
 
 func captureTarget() {
     guard let pid = focusedPid() else { return }
@@ -99,17 +108,19 @@ func ensureFocus() {
 }
 
 sleepMs(plan.startDelayMs)
-if plan.keepFocus { captureTarget() }
+if plan.keepFocus || background { captureTarget() }
+if background && targetPid == 0 { fail("could not find the frontmost app to type into", 5) }
+let refocus = plan.keepFocus && !background
 
 for action in plan.actions {
     switch action.t {
     case "p":
         sleepMs(action.ms ?? 0)
     case "c":
-        if plan.keepFocus { ensureFocus() }
+        if refocus { ensureFocus() }
         post(keyCode: 0, text: action.c ?? "")
     case "k":
-        if plan.keepFocus { ensureFocus() }
+        if refocus { ensureFocus() }
         post(keyCode: CGKeyCode(action.k ?? 0), text: nil)
     default:
         break

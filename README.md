@@ -88,6 +88,7 @@ in Raycast settings → Extensions.
 | Skip leading whitespace | off | Turn this on for editors that auto-indent (VS Code, JetBrains, Xcode). Otherwise indentation gets doubled. |
 | Press Escape before each newline | off | Closes autocomplete popups so Return doesn't accept a suggestion. Don't use it in Vim. |
 | Keep typing into the starting window | on | If you switch to another app while it types, the starting window is brought back before the next key press. |
+| Background Typing (experimental) | off | Native method only. Types into the starting window while you use your Mac for other things. See below. |
 | Start Delay | 1 s | Time to release the hotkey and focus the right window. |
 
 ## Tips for typing code into an IDE
@@ -148,6 +149,14 @@ client only forwards keys while it has focus, so nothing can type into a backgro
 *Keep typing into the starting window* on, the extension does the next best thing: if another app has focus when
 the next key is due, it brings the starting app and window back first, then carries on. Run **Stop Typing** to
 stop early.
+
+**Using your Mac while it types (experimental).** Turn on *Background Typing*. The native helper then notes the app
+that is in front when typing starts and sends every key event straight to that app's process
+(`CGEventPostToPid`) instead of to whatever is frontmost. You can switch to other apps and type there yourself.
+Whether this works depends on the app receiving the keys: some apps ignore keyboard input while they're in the
+background. If nothing appears, turn the option off and use *Keep typing into the starting window* instead.
+Keys go to the app's current window, so with several windows of the same app (for example two remote desktop
+sessions), don't switch between them while it types.
 
 ## How it works
 

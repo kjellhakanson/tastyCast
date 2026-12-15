@@ -87,6 +87,15 @@
           "default": true
         },
         {
+          "name": "backgroundTyping",
+          "title": "Background Typing",
+          "label": "Type into the starting window in the background (experimental)",
+          "description": "Native method only. Keys go straight to the app that was in front when typing started, so you can use your Mac meanwhile. Some apps ignore keys while in the background.",
+          "type": "checkbox",
+          "required": false,
+          "default": false
+        },
+        {
           "name": "startDelay",
           "title": "Start Delay (seconds)",
           "description": "Wait before typing starts, so you can release the hotkey and focus the target window.",
