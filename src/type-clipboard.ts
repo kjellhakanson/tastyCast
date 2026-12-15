@@ -1,4 +1,4 @@
-import { closeMainWindow, getPreferenceValues, showHUD, showToast, Toast } from "@raycast/api";
+import { closeMainWindow, getFrontmostApplication, getPreferenceValues, showHUD, showToast, Toast } from "@raycast/api";
 import { toAppleScript } from "./lib/applescript";
 import { readTextToType, rememberTypedText } from "./lib/clipboard";
 import { estimateDurationMs, humanize } from "./lib/humanize";
@@ -44,6 +44,9 @@ export default async function Command() {
   // Only one typing session at a time.
   await stopRunningScripts();
   await closeMainWindow({ clearRootSearch: true });
+  const targetBundleId = await getFrontmostApplication()
+    .then((app) => app.bundleId ?? "")
+    .catch(() => "");
   await showHUD(
     `⌨️ ${source === "last" ? "Clipboard has no text, retyping last text: " : "Typing "}${Array.from(text).length} characters (~${formatDuration(startDelayMs + estimateDurationMs(actions))})`,
   );
@@ -55,7 +58,7 @@ export default async function Command() {
       try {
         const helper = await ensureNativeHelper(() => showHUD("🛠 Building the native typing helper (first run only)…"));
         const background = prefs.backgroundTyping;
-        run = () => runNative(helper, toNativePlan(actions, { startDelayMs, keepFocus, background }));
+        run = () => runNative(helper, toNativePlan(actions, { startDelayMs, keepFocus, background, targetBundleId }));
       } catch (error) {
         if (!(error instanceof HelperUnavailableError)) throw error;
         const note = prefs.backgroundTyping ? " (background typing needs the native helper)" : "";
@@ -72,7 +75,7 @@ export default async function Command() {
       title: noPermission ? "Accessibility permission needed" : "Typing failed",
       message: noPermission
         ? "System Settings → Privacy & Security → Accessibility → enable Tinycast (or Raycast)"
-        : message.slice(0, 200),
+        : message.slice(0, 500),
     });
   }
 }
