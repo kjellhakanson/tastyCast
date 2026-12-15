@@ -2,7 +2,9 @@ import { closeMainWindow, getPreferenceValues, showHUD, showToast, Toast } from 
 import { toAppleScript } from "./lib/applescript";
 import { readTextToType, rememberTypedText } from "./lib/clipboard";
 import { estimateDurationMs, humanize } from "./lib/humanize";
-import { runAppleScript, stopRunningScripts } from "./lib/runner";
+import { ensureNativeHelper, HelperUnavailableError, runNative } from "./lib/native";
+import { toNativePlan } from "./lib/native-plan";
+import { runAppleScript, stopRunningScripts, type RunResult } from "./lib/runner";
 
 interface Preferences {
   speed: string;
@@ -11,6 +13,7 @@ interface Preferences {
   escapeBeforeNewline: boolean;
   startDelay: string;
   keepFocus: boolean;
+  typingMethod: string;
 }
 
 function formatDuration(ms: number): string {
@@ -45,7 +48,18 @@ export default async function Command() {
   );
 
   try {
-    const { stopped } = await runAppleScript(toAppleScript(actions, { startDelayMs, keepFocus: prefs.keepFocus }));
+    const keepFocus = prefs.keepFocus;
+    let run: () => Promise<RunResult> = () => runAppleScript(toAppleScript(actions, { startDelayMs, keepFocus }));
+    if (prefs.typingMethod !== "applescript") {
+      try {
+        const helper = await ensureNativeHelper(() => showHUD("🛠 Building the native typing helper (first run only)…"));
+        run = () => runNative(helper, toNativePlan(actions, { startDelayMs, keepFocus }));
+      } catch (error) {
+        if (!(error instanceof HelperUnavailableError)) throw error;
+        await showHUD(`⚠️ ${error.message}. Using AppleScript instead.`);
+      }
+    }
+    const { stopped } = await run();
     await showHUD(stopped ? "⏹ Typing stopped" : "✅ Done typing");
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
