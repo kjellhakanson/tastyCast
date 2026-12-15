@@ -81,8 +81,26 @@ func focusedPid() -> pid_t? {
     return pid
 }
 
+// The app in front when typing starts. The Accessibility query can come back empty (seen with
+// apps in a macOS full-screen space), so fall back to NSWorkspace, then to the owner of the
+// frontmost normal window on screen.
+func frontmostPid() -> pid_t? {
+    if let pid = focusedPid() { return pid }
+    if let app = NSWorkspace.shared.frontmostApplication { return app.processIdentifier }
+    let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+    guard let windows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { return nil }
+    let own = ProcessInfo.processInfo.processIdentifier
+    for window in windows {
+        guard (window[kCGWindowLayer as String] as? Int) == 0,
+              let pid = window[kCGWindowOwnerPID as String] as? Int32, pid != own
+        else { continue }
+        return pid
+    }
+    return nil
+}
+
 func captureTarget() {
-    guard let pid = focusedPid() else { return }
+    guard let pid = frontmostPid() else { return }
     targetPid = pid
     var value: CFTypeRef?
     if AXUIElementCopyAttributeValue(
@@ -109,7 +127,7 @@ func ensureFocus() {
 
 sleepMs(plan.startDelayMs)
 if plan.keepFocus || background { captureTarget() }
-if background && targetPid == 0 { fail("could not find the frontmost app to type into", 5) }
+if background && targetPid == 0 { fail("could not find the frontmost app to type into. Click into the target window before typing starts", 5) }
 let refocus = plan.keepFocus && !background
 
 for action in plan.actions {
