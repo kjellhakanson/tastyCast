@@ -66,6 +66,15 @@
           "default": false
         },
         {
+          "name": "keepFocus",
+          "title": "Focus",
+          "label": "Keep typing into the starting window",
+          "description": "If another window gets focus while typing, bring the starting window back before the next key press.",
+          "type": "checkbox",
+          "required": false,
+          "default": true
+        },
+        {
           "name": "startDelay",
           "title": "Start Delay (seconds)",
           "description": "Wait before typing starts, so you can release the hotkey and focus the target window.",

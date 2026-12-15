@@ -77,3 +77,12 @@ test("AppleScript escapes quotes and backslashes, types non-ASCII as key presses
   assert.match(script, /key code 36/);
   assert.doesNotMatch(script, /clipboard/);
 });
+
+test("keepFocus captures the target after the start delay and refocuses before each key", () => {
+  const actions = humanize("ab\n", { ...base, random: seeded(9) });
+  const script = toAppleScript(actions, { startDelayMs: 1000, keepFocus: true });
+  const keys = actions.filter((a) => a.type !== "pause").length;
+  assert.equal(script.match(/my ensureFocus\(\)/g)?.length, keys);
+  assert.ok(script.indexOf("delay 1.000") < script.indexOf("set targetProc"));
+  assert.doesNotMatch(toAppleScript(actions), /ensureFocus/);
+});

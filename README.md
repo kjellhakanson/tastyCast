@@ -86,6 +86,7 @@ in Raycast settings → Extensions.
 | Typos | Sometimes (2%) | Chance per letter. Only letters are mistyped. |
 | Skip leading whitespace | off | Turn this on for editors that auto-indent (VS Code, JetBrains, Xcode). Otherwise indentation gets doubled. |
 | Press Escape before each newline | off | Closes autocomplete popups so Return doesn't accept a suggestion. Don't use it in Vim. |
+| Keep typing into the starting window | on | If you switch to another app while it types, the starting window is brought back before the next key press. |
 | Start Delay | 1 s | Time to release the hotkey and focus the right window. |
 
 ## Tips for typing code into an IDE
@@ -113,6 +114,12 @@ Unicode mode sends characters instead of keys.
 - Turn on *Skip leading whitespace* in this extension's preferences.
 - In RStudio, open **Tools → Global Options → Code → Editing** and untick *Insert matching parens/quotes*.
   Otherwise each auto-inserted `)` or `}` shows up as an extra character.
+
+**Switching windows while it types.** macOS only delivers key presses to the frontmost window, and a remote desktop
+client only forwards keys while it has focus, so nothing can type into a background window. With
+*Keep typing into the starting window* on, the extension does the next best thing: if another app has focus when
+the next key is due, it brings the starting app and window back first, then carries on. Run **Stop Typing** to
+stop early.
 
 ## How it works
 
