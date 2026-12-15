@@ -7,6 +7,8 @@ export type PlanAction = { t: "c"; c: string } | { t: "k"; k: number } | { t: "p
 export interface NativePlanOptions {
   startDelayMs: number;
   keepFocus: boolean;
+  /** Post events straight to the starting app, so the user can work elsewhere meanwhile. */
+  background?: boolean;
 }
 
 /** Converts actions into the JSON plan the native helper reads. */
@@ -21,5 +23,10 @@ export function toNativePlan(actions: Action[], options: NativePlanOptions): str
         return { t: "k", k: KEY_CODES[a.type] };
     }
   });
-  return JSON.stringify({ startDelayMs: options.startDelayMs, keepFocus: options.keepFocus, actions: planActions });
+  return JSON.stringify({
+    startDelayMs: options.startDelayMs,
+    keepFocus: options.keepFocus,
+    background: options.background ?? false,
+    actions: planActions,
+  });
 }

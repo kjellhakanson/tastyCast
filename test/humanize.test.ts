@@ -93,6 +93,11 @@ test("native plan carries characters, key codes and pauses", async () => {
   const plan = JSON.parse(toNativePlan(actions, { startDelayMs: 500, keepFocus: true }));
   assert.equal(plan.startDelayMs, 500);
   assert.equal(plan.keepFocus, true);
+  assert.equal(plan.background, false);
+  assert.equal(
+    JSON.parse(toNativePlan(actions, { startDelayMs: 0, keepFocus: false, background: true })).background,
+    true,
+  );
   const keys = plan.actions.filter((a: { t: string }) => a.t !== "p");
   assert.deepEqual(keys, [
     { t: "c", c: "_" },
