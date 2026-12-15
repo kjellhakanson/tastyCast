@@ -115,6 +115,11 @@ Unicode mode sends characters instead of keys.
 - In RStudio, open **Tools → Global Options → Code → Editing** and untick *Insert matching parens/quotes*.
   Otherwise each auto-inserted `)` or `}` shows up as an extra character.
 
+**"Clipboard has no text" after typing into a remote desktop.** Windows App shares the clipboard with the remote
+session and can replace the Mac's clipboard with the remote one, sometimes with no plain text in it. Type Clipboard
+retries briefly, then tries `pbpaste`. If there's still no text, it retypes the last text it typed, and the HUD
+says so.
+
 **Switching windows while it types.** macOS only delivers key presses to the frontmost window, and a remote desktop
 client only forwards keys while it has focus, so nothing can type into a background window. With
 *Keep typing into the starting window* on, the extension does the next best thing: if another app has focus when
