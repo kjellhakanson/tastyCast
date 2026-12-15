@@ -1,0 +1,71 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { humanize, simulate, estimateDurationMs } from "../src/lib/humanize.ts";
+import { toAppleScript } from "../src/lib/applescript.ts";
+
+// Small deterministic PRNG (mulberry32).
+function seeded(seed: number) {
+  return () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const CODE = `function greet(name: string): string {
+\tconst msg = \`Hello, \${name}!\`; // "quoted" & 'single'
+    if (a[0] <= b || c != d) { return x ?? y; }
+    path = "C:\\\\Users\\\\me"; ~^%$#@|
+}
+Unicode: æøå → 🚀
+`;
+
+const base = { wpm: 100, typoRate: 0, stripIndentation: false, escapeBeforeNewline: false };
+
+test("types the text exactly without typos", () => {
+  assert.equal(simulate(humanize(CODE, { ...base, random: seeded(1) })), CODE);
+});
+
+test("typos are always corrected", () => {
+  for (let seed = 0; seed < 300; seed++) {
+    const actions = humanize(CODE, { ...base, typoRate: 0.3, random: seeded(seed) });
+    assert.equal(simulate(actions), CODE, `seed ${seed}`);
+  }
+});
+
+test("typos actually happen at high rates", () => {
+  const actions = humanize(CODE, { ...base, typoRate: 0.3, random: seeded(7) });
+  assert.ok(actions.some((a) => a.type === "backspace"));
+});
+
+test("CRLF is normalised to newlines", () => {
+  assert.equal(simulate(humanize("a\r\nb\rc", { ...base, random: seeded(2) })), "a\nb\nc");
+});
+
+test("stripIndentation drops leading whitespace only", () => {
+  const out = simulate(humanize("if x:\n    y = 1  \n\tz\n", { ...base, stripIndentation: true, random: seeded(3) }));
+  assert.equal(out, "if x:\ny = 1  \nz\n");
+});
+
+test("escapeBeforeNewline presses escape before return", () => {
+  const actions = humanize("a\nb", { ...base, escapeBeforeNewline: true, random: seeded(4) });
+  const keys = actions.filter((a) => a.type !== "pause").map((a) => a.type);
+  assert.deepEqual(keys, ["char", "escape", "return", "char"]);
+});
+
+test("speed is roughly the requested WPM", () => {
+  const text = "the quick brown fox jumps over the lazy dog ".repeat(20);
+  const ms = estimateDurationMs(humanize(text, { ...base, random: seeded(5) }));
+  const wpm = text.length / 5 / (ms / 60000);
+  assert.ok(wpm > 70 && wpm < 110, `got ${wpm.toFixed(0)} WPM`);
+});
+
+test("AppleScript escapes quotes and backslashes, pastes non-ASCII", () => {
+  const script = toAppleScript(humanize('"\\é', { ...base, random: seeded(6) }), "orig");
+  assert.match(script, /keystroke "\\""/);
+  assert.match(script, /keystroke "\\\\"/);
+  assert.match(script, /set the clipboard to "é"/);
+  assert.match(script, /set the clipboard to "orig"\n$/);
+});
