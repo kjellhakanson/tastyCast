@@ -1,5 +1,6 @@
-import { Clipboard, closeMainWindow, getPreferenceValues, showHUD, showToast, Toast } from "@raycast/api";
+import { closeMainWindow, getPreferenceValues, showHUD, showToast, Toast } from "@raycast/api";
 import { toAppleScript } from "./lib/applescript";
+import { readTextToType, rememberTypedText } from "./lib/clipboard";
 import { estimateDurationMs, humanize } from "./lib/humanize";
 import { runAppleScript, stopRunningScripts } from "./lib/runner";
 
@@ -19,12 +20,14 @@ function formatDuration(ms: number): string {
 
 export default async function Command() {
   const prefs = getPreferenceValues<Preferences>();
-  const text = await Clipboard.readText();
+  const input = await readTextToType();
 
-  if (!text) {
+  if (!input) {
     await showHUD("Clipboard has no text to type");
     return;
   }
+  const { text, source } = input;
+  await rememberTypedText(text);
 
   const startDelayMs = Math.max(0, (parseFloat(prefs.startDelay) || 0) * 1000);
   const actions = humanize(text, {
@@ -38,7 +41,7 @@ export default async function Command() {
   await stopRunningScripts();
   await closeMainWindow({ clearRootSearch: true });
   await showHUD(
-    `⌨️ Typing ${Array.from(text).length} characters (~${formatDuration(startDelayMs + estimateDurationMs(actions))})`,
+    `⌨️ ${source === "last" ? "Clipboard has no text, retyping last text: " : "Typing "}${Array.from(text).length} characters (~${formatDuration(startDelayMs + estimateDurationMs(actions))})`,
   );
 
   try {
@@ -49,9 +52,9 @@ export default async function Command() {
     const noPermission = /not allowed|1002|-1719|-25211|assistive/i.test(message);
     await showToast({
       style: Toast.Style.Failure,
-      title: noPermission ? "Raycast needs Accessibility permission" : "Typing failed",
+      title: noPermission ? "Accessibility permission needed" : "Typing failed",
       message: noPermission
-        ? "System Settings → Privacy & Security → Accessibility → enable Raycast"
+        ? "System Settings → Privacy & Security → Accessibility → enable Tinycast (or Raycast)"
         : message.slice(0, 200),
     });
   }
