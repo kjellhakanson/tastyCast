@@ -2,6 +2,7 @@
 
 Types whatever text is on your clipboard into the frontmost app, as if a person were typing it.
 It's built for code: newlines, tabs, brackets, quotes, backslashes and other symbols are all supported.
+Everything is sent as simulated key presses; nothing is pasted.
 
 - **Variable timing**: per-key jitter, faster bursts for repeated keys and indentation, slower shifted symbols,
   short pauses between words, longer ones at the start of a new line, and the odd hesitation.
@@ -58,11 +59,12 @@ IDEs "help" while you type, and that can garble typed code. For a clean result:
 covered by tests. `src/lib/applescript.ts` renders that list into one AppleScript, and `osascript` runs it through
 System Events:
 
-- Printable ASCII is sent with `keystroke`, which maps characters through your current keyboard layout,
-  so `{ } [ ] \ |` also work on non-US layouts.
+- Every character is a simulated key press. Nothing is pasted, and the clipboard is only read, never changed.
+- Characters are sent with `keystroke`, which maps them through your current keyboard layout,
+  so `{ } [ ] \ |` work on non-US layouts, and `æ ø å` work on a Danish layout.
 - Return, Tab, Backspace and Escape are sent as key codes.
-- Characters outside ASCII (`æøå`, `→`, emoji) are pasted one at a time through the clipboard.
-  The clipboard is restored afterwards.
+- Limitation: a character that your keyboard layout has no key for (for example emoji or `→`) can't be typed
+  as a key press, so it may come out wrong or be skipped.
 
 ```bash
 npm test

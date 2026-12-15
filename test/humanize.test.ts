@@ -62,10 +62,11 @@ test("speed is roughly the requested WPM", () => {
   assert.ok(wpm > 70 && wpm < 110, `got ${wpm.toFixed(0)} WPM`);
 });
 
-test("AppleScript escapes quotes and backslashes, pastes non-ASCII", () => {
-  const script = toAppleScript(humanize('"\\é', { ...base, random: seeded(6) }), "orig");
+test("AppleScript escapes quotes and backslashes, types non-ASCII as key presses", () => {
+  const script = toAppleScript(humanize('"\\é\n', { ...base, random: seeded(6) }));
   assert.match(script, /keystroke "\\""/);
   assert.match(script, /keystroke "\\\\"/);
-  assert.match(script, /set the clipboard to "é"/);
-  assert.match(script, /set the clipboard to "orig"\n$/);
+  assert.match(script, /keystroke "é"/);
+  assert.match(script, /key code 36/);
+  assert.doesNotMatch(script, /clipboard/);
 });
