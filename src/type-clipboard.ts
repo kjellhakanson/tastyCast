@@ -1,0 +1,56 @@
+import { Clipboard, closeMainWindow, getPreferenceValues, showHUD, showToast, Toast } from "@raycast/api";
+import { toAppleScript } from "./lib/applescript";
+import { estimateDurationMs, humanize } from "./lib/humanize";
+import { runAppleScript, stopRunningScripts } from "./lib/runner";
+
+interface Preferences {
+  speed: string;
+  typoRate: string;
+  stripIndentation: boolean;
+  escapeBeforeNewline: boolean;
+  startDelay: string;
+}
+
+function formatDuration(ms: number): string {
+  const s = Math.round(ms / 1000);
+  return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
+}
+
+export default async function Command() {
+  const prefs = getPreferenceValues<Preferences>();
+  const text = await Clipboard.readText();
+
+  if (!text) {
+    await showHUD("Clipboard has no text to type");
+    return;
+  }
+
+  const startDelayMs = Math.max(0, (parseFloat(prefs.startDelay) || 0) * 1000);
+  const actions = humanize(text, {
+    wpm: Number(prefs.speed) || 100,
+    typoRate: Number(prefs.typoRate) || 0,
+    stripIndentation: prefs.stripIndentation,
+    escapeBeforeNewline: prefs.escapeBeforeNewline,
+  });
+  if (startDelayMs > 0) actions.unshift({ type: "pause", ms: startDelayMs });
+
+  // Only one typing session at a time.
+  await stopRunningScripts();
+  await closeMainWindow({ clearRootSearch: true });
+  await showHUD(`⌨️ Typing ${Array.from(text).length} characters (~${formatDuration(estimateDurationMs(actions))})`);
+
+  try {
+    const { stopped } = await runAppleScript(toAppleScript(actions, text));
+    await showHUD(stopped ? "⏹ Typing stopped" : "✅ Done typing");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const noPermission = /not allowed|1002|-1719|-25211|assistive/i.test(message);
+    await showToast({
+      style: Toast.Style.Failure,
+      title: noPermission ? "Raycast needs Accessibility permission" : "Typing failed",
+      message: noPermission
+        ? "System Settings → Privacy & Security → Accessibility → enable Raycast"
+        : message.slice(0, 200),
+    });
+  }
+}

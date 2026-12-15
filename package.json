@@ -1,0 +1,102 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "human-typer",
+  "title": "Human Typer",
+  "description": "Types the clipboard contents like a human: variable timing, occasional typos that get corrected. Built for pasting code.",
+  "icon": "icon.png",
+  "author": "kjellhakanson",
+  "categories": ["Productivity", "Developer Tools"],
+  "license": "MIT",
+  "platforms": ["macOS"],
+  "commands": [
+    {
+      "name": "type-clipboard",
+      "title": "Type Clipboard",
+      "subtitle": "Human Typer",
+      "description": "Type the current clipboard text into the frontmost app, human-style.",
+      "mode": "no-view",
+      "preferences": [
+        {
+          "name": "speed",
+          "title": "Typing Speed",
+          "description": "Average speed in words per minute (1 word = 5 characters).",
+          "type": "dropdown",
+          "required": false,
+          "default": "100",
+          "data": [
+            { "title": "Relaxed (60 WPM)", "value": "60" },
+            { "title": "Normal (80 WPM)", "value": "80" },
+            { "title": "Fast (100 WPM)", "value": "100" },
+            { "title": "Very fast (130 WPM)", "value": "130" },
+            { "title": "Blazing (180 WPM)", "value": "180" }
+          ]
+        },
+        {
+          "name": "typoRate",
+          "title": "Typos",
+          "description": "How often a letter is mistyped (and then corrected).",
+          "type": "dropdown",
+          "required": false,
+          "default": "0.02",
+          "data": [
+            { "title": "Never", "value": "0" },
+            { "title": "Rarely (1%)", "value": "0.01" },
+            { "title": "Sometimes (2%)", "value": "0.02" },
+            { "title": "Often (4%)", "value": "0.04" }
+          ]
+        },
+        {
+          "name": "stripIndentation",
+          "title": "Indentation",
+          "label": "Skip leading whitespace (editor auto-indents)",
+          "description": "Enable when typing into an editor that auto-indents new lines, so indentation isn't doubled.",
+          "type": "checkbox",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "escapeBeforeNewline",
+          "title": "Autocomplete",
+          "label": "Press Escape before each newline",
+          "description": "Dismisses autocomplete popups so Return doesn't accept a suggestion. Don't enable for Vim.",
+          "type": "checkbox",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "startDelay",
+          "title": "Start Delay (seconds)",
+          "description": "Wait before typing starts, so you can release the hotkey and focus the target window.",
+          "type": "textfield",
+          "required": false,
+          "default": "1"
+        }
+      ]
+    },
+    {
+      "name": "stop-typing",
+      "title": "Stop Typing",
+      "subtitle": "Human Typer",
+      "description": "Abort a running Type Clipboard command.",
+      "mode": "no-view"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.93.0"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.0.4",
+    "@types/node": "22.13.10",
+    "eslint": "^9.22.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint",
+    "test": "tsc --noEmit && node --experimental-strip-types --test test/*.test.ts",
+    "publish": "npx @raycast/api@latest publish"
+  }
+}
