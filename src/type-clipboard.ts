@@ -40,7 +40,7 @@ export default async function Command() {
   await showHUD(`⌨️ Typing ${Array.from(text).length} characters (~${formatDuration(estimateDurationMs(actions))})`);
 
   try {
-    const { stopped } = await runAppleScript(toAppleScript(actions, text));
+    const { stopped } = await runAppleScript(toAppleScript(actions));
     await showHUD(stopped ? "⏹ Typing stopped" : "✅ Done typing");
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
