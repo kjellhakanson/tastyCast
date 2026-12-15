@@ -1,6 +1,7 @@
-# Human Typer (Raycast extension)
+# Human Typer (Tinycast / Raycast extension)
 
 Types whatever text is on your clipboard into the frontmost app, as if a person were typing it.
+It's a Raycast-format extension, so it runs in [Tinycast](https://tinycast.dev) as well as in Raycast.
 It's built for code: newlines, tabs, brackets, quotes, backslashes and other symbols are all supported.
 Everything is sent as simulated key presses; nothing is pasted.
 
@@ -17,7 +18,53 @@ Everything is sent as simulated key presses; nothing is pasted.
 | **Type Clipboard** | Waits for the start delay (1 s by default), then types the clipboard into the focused window. |
 | **Stop Typing** | Aborts a typing run. Give it a hotkey so you can stop typing quickly. |
 
-## Install (local development)
+## Install in Tinycast
+
+Tinycast runs Raycast extensions. First, turn extensions on:
+**Tinycast Settings → Extensions**, then confirm.
+
+Then use either of the two routes below.
+
+### Option A: install from GitHub (simplest)
+
+Tinycast downloads the extension and builds it on your Mac.
+That needs Node.js and a package manager (npm, pnpm, Yarn or Bun) installed, for example `brew install node`.
+
+1. Open **Settings → Extensions → Install New → Install from GitHub**.
+2. Enter `kjellhakanson/tastyCast` and install.
+
+To update later, install it from GitHub again.
+
+### Option B: build it yourself and add the folder
+
+```bash
+git clone https://github.com/kjellhakanson/tastyCast.git
+```
+
+```bash
+cd tastyCast
+```
+
+```bash
+npm install
+```
+
+```bash
+npx ray build -e dist -o build
+```
+
+Then open **Settings → Extensions → Install New → Add from folder** and pick the `tastyCast/build` folder.
+To update later, run `git pull`, then the build command, then add the folder again.
+
+### After installing (both options)
+
+1. Give Tinycast Accessibility access, so it can send key presses:
+   **System Settings → Privacy & Security → Accessibility → Tinycast**.
+   If typing fails with an "assistive access" error, also add `/usr/bin/osascript` to that list.
+2. In Settings → Extensions → Human Typer, give **Type Clipboard** and **Stop Typing** keyboard shortcuts,
+   and set the preferences described below.
+
+## Install in Raycast (local development)
 
 ```bash
 npm install
@@ -27,10 +74,9 @@ npm install
 npm run dev
 ```
 
-`npm run dev` imports the extension into Raycast. Then:
-
-1. Give Raycast Accessibility access: **System Settings → Privacy & Security → Accessibility → Raycast**.
-2. Optionally assign hotkeys to *Type Clipboard* and *Stop Typing* in Raycast settings → Extensions.
+`npm run dev` imports the extension into Raycast. Then give Raycast Accessibility access
+(**System Settings → Privacy & Security → Accessibility → Raycast**), and optionally assign hotkeys
+in Raycast settings → Extensions.
 
 ## Preferences
 
